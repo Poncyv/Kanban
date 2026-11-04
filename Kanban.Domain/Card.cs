@@ -7,6 +7,8 @@ public class Card
     public string Title { get; }
     public bool IsDone { get; private set; }
     public bool IsBlocked => _blockers.Any(x => !x.IsDone);
+
+    private bool DependsOn(Card card) => _blockers.Any(c => c == card || c.DependsOn(card));
     
     public Card(string title) => Title = title;
     
@@ -16,9 +18,12 @@ public class Card
     {
         if (blocker == this)
             throw new InvalidOperationException("Cannot block itself");
-            
-        if (blocker._blockers.Contains(this))
-            throw new InvalidOperationException("Card is already blocked");
+        
+        if (_blockers.Contains(blocker))
+            throw new InvalidOperationException("Blocker already on the list");
+
+        if (blocker.DependsOn(this))
+            throw new InvalidOperationException("The blocker already depends on this card");
         
         _blockers.Add(blocker);
     }
