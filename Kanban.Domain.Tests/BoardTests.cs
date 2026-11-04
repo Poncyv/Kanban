@@ -51,4 +51,19 @@ public class BoardTests
         
         Assert.Contains("In Progress", ex.Message);
     }
+
+    [Fact]
+    public void Cannot_move_a_blocked_card_to_in_progress()
+    {
+        var board = new Board("Board", new[] { "Todo", "In Progress" });
+        var a = new Card("A");
+        var b = new Card("B");
+
+        b.BlockedBy(a);
+        
+        board.AddCard(a);
+        board.AddCard(b);
+        
+        Assert.Throws<InvalidOperationException>(() => board.MoveCard(b, "In Progress"));
+    }
 }
