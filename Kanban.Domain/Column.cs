@@ -1,0 +1,13 @@
+namespace Kanban.Domain;
+
+public class Column
+{
+    public string Title { get; }
+
+    private readonly List<Card> _cards = new();
+    public IReadOnlyList<Card> Cards => _cards;
+
+    public Column(string title) => Title = title;
+    
+    public void Add(Card card) => _cards.Add(card);
+}

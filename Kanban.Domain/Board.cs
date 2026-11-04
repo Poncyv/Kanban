@@ -1,0 +1,28 @@
+namespace Kanban.Domain;
+
+public class Board
+{
+    public string Title { get; }
+
+    private readonly List<Column> _columns = new();
+    public IReadOnlyList<Column> Columns => _columns;
+    
+    private bool HasColumns =>  _columns.Count > 0;
+    public Board(string title, string[] columns)
+    {
+        Title = title;
+
+        foreach (var column in columns)
+        {
+            _columns.Add(new Column(column));
+        }
+    }
+    
+    public void AddCard(Card card)
+    {
+        if (!HasColumns)
+            throw new InvalidOperationException("Cannot add a card to an empty board");
+        
+        _columns[0].Add(card);
+    }
+}
