@@ -20,4 +20,22 @@ public class BoardTests
         
         Assert.Throws<InvalidOperationException>(() => board.AddCard(new Card("A")));
     }
+
+    [Fact]
+    public void Move_card_from_a_column_to_another_column()
+    {
+        var board = new Board("Board", new[] { "Backlog", "Todo" });
+        var card = new Card("A");
+        
+        board.AddCard(card);
+
+        var before = board.ColumnOf(card);
+        
+        board.MoveCard(card, "Todo");
+        
+        var after = board.ColumnOf(card);
+        
+        Assert.Equal("Backlog", before.Title);
+        Assert.Equal("Todo", after.Title);
+    }
 }

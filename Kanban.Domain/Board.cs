@@ -25,4 +25,16 @@ public class Board
         
         _columns[0].Add(card);
     }
+
+    public void MoveCard(Card card, string destination)
+    {
+        var sourceColumn = ColumnOf(card);
+        var destinationColumn = _columns.Single(c => c.Title == destination);
+
+        sourceColumn.Remove(card);
+        destinationColumn.Add(card);
+    }
+    
+    public Column ColumnOf(Card card) =>
+        _columns.Single(c => c.Cards.Contains(card));
 }

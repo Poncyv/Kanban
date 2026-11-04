@@ -10,4 +10,5 @@ public class Column
     public Column(string title) => Title = title;
     
     public void Add(Card card) => _cards.Add(card);
+    public void Remove(Card card) => _cards.Remove(card);
 }
