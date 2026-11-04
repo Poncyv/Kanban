@@ -66,4 +66,23 @@ public class BoardTests
         
         Assert.Throws<InvalidOperationException>(() => board.MoveCard(b, "In Progress"));
     }
+
+    [Fact]
+    public void Can_move_a_card_to_in_progress_when_blockers_are_done()
+    {
+        var board = new Board("Board", new[] { "Todo", "In Progress" });
+        var a = new Card("A");
+        var b = new Card("B");
+
+        b.BlockedBy(a);
+        
+        board.AddCard(a);
+        board.AddCard(b);
+
+        a.MarkAsDone();
+        
+        board.MoveCard(b, "In Progress");
+
+        Assert.Equal("In Progress", board.ColumnOf(b).Title);
+    }
 }
