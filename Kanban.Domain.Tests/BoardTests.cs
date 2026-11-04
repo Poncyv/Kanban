@@ -38,4 +38,17 @@ public class BoardTests
         Assert.Equal("Backlog", before.Title);
         Assert.Equal("Todo", after.Title);
     }
+
+    [Fact]
+    public void Move_Card_to_an_inexistant_column()
+    {
+        var board = new Board("Board", new[] { "Backlog", "Todo" });
+        var card = new Card("A");
+        
+        board.AddCard(card);
+        
+        var ex = Assert.Throws<InvalidOperationException>(() => board.MoveCard(card, "In Progress"));
+        
+        Assert.Contains("In Progress", ex.Message);
+    }
 }

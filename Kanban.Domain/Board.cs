@@ -29,7 +29,7 @@ public class Board
     public void MoveCard(Card card, string destination)
     {
         var sourceColumn = ColumnOf(card);
-        var destinationColumn = _columns.Single(c => c.Title == destination);
+        var destinationColumn = _columns.SingleOrDefault(c => c.Title == destination) ?? throw new InvalidOperationException($"Column '{destination}' not found");
 
         sourceColumn.Remove(card);
         destinationColumn.Add(card);
