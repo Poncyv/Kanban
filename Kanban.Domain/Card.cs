@@ -13,6 +13,7 @@ public class Card
     public Card(string title) => Title = title;
     
     public void MarkAsDone() => IsDone = true;
+    public void Reopen() => IsDone = false;
 
     public void BlockedBy(Card blocker)
     {

@@ -98,4 +98,18 @@ public class BoardTests
         
         Assert.True(a.IsDone);
     }
+
+    [Fact]
+    public void Moving_a_card_out_of_the_last_column_marks_it_as_not_done()
+    {
+        var board = new Board("Board", new []{"In Progress", "Done"});
+        var a = new Card("A");
+        
+        board.AddCard(a);
+        
+        board.MoveCard(a, "Done");
+        board.MoveCard(a, "In Progress");
+        
+        Assert.False(a.IsDone);
+    }
 }
