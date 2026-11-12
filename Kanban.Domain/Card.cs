@@ -14,6 +14,7 @@ public class Card
     
     public void MarkAsDone() => IsDone = true;
     public void Reopen() => IsDone = false;
+    public void RemoveBlocker(Card blocker) => _blockers.Remove(blocker);
 
     public void BlockedBy(Card blocker)
     {
