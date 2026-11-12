@@ -2,6 +2,7 @@ namespace Kanban.Domain;
 
 public class Board
 {
+    public Guid Id { get; private set; } = Guid.NewGuid();
     public string Title { get; }
 
     private readonly List<Column> _columns = new();
