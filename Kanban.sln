@@ -4,7 +4,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Kanban.Domain", "Kanban.Dom
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Kanban.Domain.Tests", "Kanban.Domain.Tests\Kanban.Domain.Tests.csproj", "{4F03206D-3BC3-44D1-933C-638479E23199}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Kanban.Infrastructure", "Kanban.Infrastructure\Kanban.Infrastructure.csproj", "{EFEF6FF2-3902-4F05-8142-2B942F0189DD}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Kanban.Infrastructure", "Kanban.Infrastructure\Kanban.Infrastructure.csproj", "{AC5B531F-48C0-445A-A68F-A0F93813C06F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -20,9 +20,9 @@ Global
 		{4F03206D-3BC3-44D1-933C-638479E23199}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4F03206D-3BC3-44D1-933C-638479E23199}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4F03206D-3BC3-44D1-933C-638479E23199}.Release|Any CPU.Build.0 = Release|Any CPU
-		{EFEF6FF2-3902-4F05-8142-2B942F0189DD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{EFEF6FF2-3902-4F05-8142-2B942F0189DD}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{EFEF6FF2-3902-4F05-8142-2B942F0189DD}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{EFEF6FF2-3902-4F05-8142-2B942F0189DD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AC5B531F-48C0-445A-A68F-A0F93813C06F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AC5B531F-48C0-445A-A68F-A0F93813C06F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AC5B531F-48C0-445A-A68F-A0F93813C06F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AC5B531F-48C0-445A-A68F-A0F93813C06F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
