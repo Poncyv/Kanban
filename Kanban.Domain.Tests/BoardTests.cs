@@ -112,4 +112,32 @@ public class BoardTests
         
         Assert.False(a.IsDone);
     }
+
+    [Fact]
+    public void Removing_a_card_removes_it_from_the_board()
+    {
+        var board = new Board("Board", new []{"In Progress", "Done"});
+        var a = new Card("A");
+        
+        board.AddCard(a);
+        board.RemoveCard(a);
+        
+        Assert.DoesNotContain(a, board.Columns.SelectMany(c => c.Cards));
+    }
+    
+    [Fact]
+    public void Removing_a_card_unblocks_the_cards_it_was_blocking()
+    {
+        var board = new Board("Board", new[] { "In Progress", "Done" });
+        var a = new Card("A");
+        var b = new Card("B");
+
+        b.BlockedBy(a);
+        board.AddCard(a);
+        board.AddCard(b);
+
+        board.RemoveCard(a);
+
+        Assert.False(b.IsBlocked);
+    }
 }

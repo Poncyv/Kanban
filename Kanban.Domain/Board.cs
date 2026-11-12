@@ -43,7 +43,15 @@ public class Board
         if (destinationColumn == _columns.Last())
             card.MarkAsDone();
     }
-    
+
+    public void RemoveCard(Card card)
+    {
+        ColumnOf(card).Remove(card);
+
+        foreach (var c in _columns.SelectMany(c => c.Cards))
+            c.RemoveBlocker(card);
+    }
+
     public Column ColumnOf(Card card) =>
         _columns.Single(c => c.Cards.Contains(card));
 }
