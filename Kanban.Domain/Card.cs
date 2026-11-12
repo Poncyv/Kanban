@@ -4,6 +4,7 @@ public class Card
 {
     private readonly List<Card> _blockers = new();
     
+    public Guid Id { get; private set; } = Guid.NewGuid();
     public string Title { get; }
     public bool IsDone { get; private set; }
     public bool IsBlocked => _blockers.Any(x => !x.IsDone);
