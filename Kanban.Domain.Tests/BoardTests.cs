@@ -85,4 +85,17 @@ public class BoardTests
 
         Assert.Equal("In Progress", board.ColumnOf(b).Title);
     }
+
+    [Fact]
+    public void Moving_a_card_to_the_last_column_marks_it_as_done()
+    {
+        var board = new Board("Board", new []{"Backlog", "Todo", "In Progress", "Done"});
+        var a = new Card("A");
+        
+        board.AddCard(a);
+        
+        board.MoveCard(a, "Done");
+        
+        Assert.True(a.IsDone);
+    }
 }

@@ -36,6 +36,9 @@ public class Board
 
         sourceColumn.Remove(card);
         destinationColumn.Add(card);
+
+        if (destinationColumn == _columns.Last())
+            card.MarkAsDone();
     }
     
     public Column ColumnOf(Card card) =>
