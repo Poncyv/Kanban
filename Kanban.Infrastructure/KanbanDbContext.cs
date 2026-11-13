@@ -9,4 +9,12 @@ public class KanbanDbContext : DbContext
     {}
 
     public DbSet<Card> Cards => Set<Card>();
+    
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Card>()
+            .HasMany<Card>("_blockers")
+            .WithMany()
+            .UsingEntity(j => j.ToTable("CardBlockers"));
+    }
 }
