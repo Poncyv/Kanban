@@ -3,20 +3,19 @@ namespace Kanban.Domain;
 public class Board
 {
     public Guid Id { get; private set; } = Guid.NewGuid();
-    public string Title { get; }
+    public string Title { get; private set; } = String.Empty;
 
     private readonly List<Column> _columns = new();
     public IReadOnlyList<Column> Columns => _columns;
     
     private bool HasColumns =>  _columns.Count > 0;
+    private Board() {}
     public Board(string title, string[] columns)
     {
         Title = title;
 
-        foreach (var column in columns)
-        {
-            _columns.Add(new Column(column));
-        }
+        for (var i = 0; i < columns.Length; i++)
+            _columns.Add(new Column(columns[i], i));
     }
     
     public void AddCard(Card card)
