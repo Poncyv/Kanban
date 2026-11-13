@@ -5,12 +5,13 @@ public class Card
     private readonly List<Card> _blockers = new();
     
     public Guid Id { get; private set; } = Guid.NewGuid();
-    public string Title { get; }
+    public string Title { get; private set; } = String.Empty;
     public bool IsDone { get; private set; }
     public bool IsBlocked => _blockers.Any(x => !x.IsDone);
 
     private bool DependsOn(Card card) => _blockers.Any(c => c == card || c.DependsOn(card));
     
+    private Card() {}
     public Card(string title) => Title = title;
     
     public void MarkAsDone() => IsDone = true;
