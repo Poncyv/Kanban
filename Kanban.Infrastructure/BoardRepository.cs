@@ -1,0 +1,36 @@
+using Kanban.Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace Kanban.Infrastructure;
+
+public class BoardRepository
+{
+    private readonly KanbanDbContext _dbContext;
+    public BoardRepository(KanbanDbContext context) => _dbContext = context;
+
+    public void Save(Board board)
+    {
+        _dbContext.Boards.Add(board);
+        _dbContext.SaveChanges();
+    }
+
+    public Board Load(Guid id)
+    {
+        var board = _dbContext.Boards
+            .Include(b => b.Columns.OrderBy(c => c.Position))
+            .ThenInclude(c => c.Cards)
+            .Single(b => b.Id == id);
+    
+        var cardIds = board.Columns
+            .SelectMany(c => c.Cards)
+            .Select(c => c.Id)
+            .ToList();
+
+         _dbContext.Cards
+             .Where(c => cardIds.Contains(c.Id))
+             .Include("_blockers")
+             .Load();
+
+        return board;
+    }
+}

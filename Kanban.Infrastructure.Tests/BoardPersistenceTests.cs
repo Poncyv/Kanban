@@ -32,4 +32,32 @@ public class BoardPersistenceTests : DatabaseTestBase
             Assert.Contains(loaded.Columns[0].Cards, c => c.Title == "A");
         }
     }
+
+    [Fact]
+    public void A_loaded_board_has_ordered_columns_and_blocked_cards()
+    {
+        var board = new Board("Board", new[] { "Todo", "In Progress", "Done" });
+        var a = new Card("A");
+        var b = new Card("B");
+        
+        b.BlockedBy(a);
+        board.AddCard(a);
+        board.AddCard(b);
+
+        using (var context = CreateKanbanDbContext())
+        {
+            context.Database.EnsureDeleted();
+            context.Database.EnsureCreated();
+
+            new BoardRepository(context).Save(board);
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var loaded = new BoardRepository(context).Load(board.Id);
+            
+            Assert.Equal(new[] {"Todo", "In Progress", "Done"}, loaded.Columns.Select(c => c.Title));
+            Assert.True(loaded.Columns[0].Cards.Single(c => c.Title == "B").IsBlocked);
+        }
+    }
 }
