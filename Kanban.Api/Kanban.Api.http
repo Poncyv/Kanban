@@ -1,3 +1,8 @@
 POST http://localhost:5170/boards
 ###
-GET http://localhost:5170/boards/045e8f55-0448-4444-ac66-dd7cc6bec532
+GET http://localhost:5170/boards/dc3b84b9-57a8-4b51-bd59-6fa38385afea
+###
+POST http://localhost:5170/boards/dc3b84b9-57a8-4b51-bd59-6fa38385afea/cards
+Content-Type: application/json
+
+{ "title": "Ma première carte" }

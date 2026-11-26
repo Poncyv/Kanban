@@ -60,4 +60,38 @@ public class BoardPersistenceTests : DatabaseTestBase
             Assert.True(loaded.Columns[0].Cards.Single(c => c.Title == "B").IsBlocked);
         }
     }
+    
+    [Fact]
+    public void A_card_added_to_a_loaded_board_is_saved()
+    {
+        var board = new Board("Board", new[] { "Todo", "Done" });
+        Guid cardId;
+
+        using (var context = CreateKanbanDbContext())
+        {
+            context.Database.EnsureDeleted();
+            context.Database.EnsureCreated();
+            
+            new BoardRepository(context).Save(board);
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            var loaded = repository.Load(board.Id);
+            var card = new Card("A");
+            
+            cardId = card.Id;
+
+            loaded.AddCard(card);
+            repository.SaveChanges();
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var reloaded = new BoardRepository(context).Load(board.Id);
+
+            Assert.Contains(reloaded.Columns[0].Cards, c => c.Id == cardId);
+        }
+    }
 }

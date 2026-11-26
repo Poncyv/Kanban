@@ -13,6 +13,8 @@ public class BoardRepository
         _dbContext.Boards.Add(board);
         _dbContext.SaveChanges();
     }
+    
+    public void SaveChanges() => _dbContext.SaveChanges();
 
     public Board Load(Guid id)
     {

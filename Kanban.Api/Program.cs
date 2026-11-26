@@ -49,6 +49,17 @@ app.MapGet("/boards/{id:guid}", (Guid id, BoardRepository repository) =>
     
     return Results.Ok(dto);
 });
+app.MapPost("/boards/{id}/cards/", (Guid id, CreateCardRequest request, BoardRepository repository) =>
+{
+    var board = repository.Load(id);
+    var card = new Card(request.Title);
+    
+    board.AddCard(card);
+    
+    repository.SaveChanges();
+    
+    return Results.Created($"/boards/{id}", new { card.Id });
+});
     
 app.UseHttpsRedirection();
 
