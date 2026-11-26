@@ -1,1 +1,3 @@
 POST http://localhost:5170/boards
+###
+GET http://localhost:5170/boards/045e8f55-0448-4444-ac66-dd7cc6bec532

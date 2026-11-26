@@ -1,3 +1,4 @@
+using Kanban.Api;
 using Kanban.Domain;
 using Kanban.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +27,27 @@ app.MapPost("/boards", (BoardRepository repository) =>
     repository.Save(board);
 
     return Results.Created($"/boards/{board.Id}", new { board.Id });
+});
+app.MapGet("/boards/{id:guid}", (Guid id, BoardRepository repository) =>
+{
+    var board = repository.Load(id);
+
+    var dto = new BoardDto(
+        board.Id,
+        board.Title,
+        board.Columns.Select(
+            column => new ColumnDto(
+                column.Title,
+                column.Cards.Select(
+                    card => new CardDto(
+                        card.Id,
+                        card.Title,
+                        card.IsDone,
+                        card.IsBlocked))
+                    .ToList()))
+            .ToList());
+    
+    return Results.Ok(dto);
 });
     
 app.UseHttpsRedirection();
