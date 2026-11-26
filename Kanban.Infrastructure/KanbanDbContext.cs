@@ -13,26 +13,36 @@ public class KanbanDbContext : DbContext
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Board>()
-            .HasMany(b => b.Columns)
-            .WithOne()
-            .OnDelete(DeleteBehavior.Cascade);
-        
-        modelBuilder.Entity<Board>()
-            .Navigation(b => b.Columns)
-            .UsePropertyAccessMode(PropertyAccessMode.Field);
+        modelBuilder.Entity<Board>(board =>
+        {
+            board.Property(b => b.Id).ValueGeneratedNever();
 
-        modelBuilder.Entity<Column>()
-            .HasMany(c => c.Cards)
-            .WithOne();
-        
-        modelBuilder.Entity<Column>()
-            .Navigation(c => c.Cards)
-            .UsePropertyAccessMode(PropertyAccessMode.Field);
+            board.HasMany(b => b.Columns)
+                .WithOne()
+                .OnDelete(DeleteBehavior.Cascade);
             
-        modelBuilder.Entity<Card>()
-            .HasMany<Card>("_blockers")
-            .WithMany()
-            .UsingEntity(j => j.ToTable("CardBlockers"));
+            board.Navigation(b => b.Columns)
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<Column>(column =>
+        {
+            column.Property(c => c.Id).ValueGeneratedNever();
+
+            column.HasMany(c => c.Cards)
+                .WithOne();
+            
+            column.Navigation(c => c.Cards)
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<Card>(column =>
+        {
+            column.Property(c => c.Id).ValueGeneratedNever();
+            
+            column.HasMany<Card>("_blockers")
+                .WithMany()
+                .UsingEntity(j => j.ToTable("CardBlockers"));
+        });
     }
 }
