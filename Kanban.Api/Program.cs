@@ -60,6 +60,27 @@ app.MapPost("/boards/{id}/cards/", (Guid id, CreateCardRequest request, BoardRep
     
     return Results.Created($"/boards/{id}", new { card.Id });
 });
+app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/move", (Guid boardId, Guid cardId, MoveCardRequest request, BoardRepository repository) =>
+{
+    var board = repository.Load(boardId);
+    var card = board.Columns.SelectMany(column => column.Cards).SingleOrDefault(c => c.Id == cardId);
+    
+    if (card is null)
+        return Results.NotFound();
+
+    try
+    {
+        board.MoveCard(card, request.Destination);
+    }
+    catch (InvalidOperationException ex)
+    {
+        return Results.Conflict(new { error = ex.Message });
+    }
+    
+    repository.SaveChanges();
+
+    return Results.NoContent();
+});
     
 app.UseHttpsRedirection();
 
