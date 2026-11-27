@@ -16,12 +16,15 @@ public class BoardRepository
     
     public void SaveChanges() => _dbContext.SaveChanges();
 
-    public Board Load(Guid id)
+    public Board? Load(Guid id)
     {
         var board = _dbContext.Boards
             .Include(b => b.Columns.OrderBy(c => c.Position))
             .ThenInclude(c => c.Cards)
-            .Single(b => b.Id == id);
+            .SingleOrDefault(b => b.Id == id);
+
+        if (board is null)
+            return null;
     
         var cardIds = board.Columns
             .SelectMany(c => c.Cards)

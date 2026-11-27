@@ -94,4 +94,18 @@ public class BoardPersistenceTests : DatabaseTestBase
             Assert.Contains(reloaded.Columns[0].Cards, c => c.Id == cardId);
         }
     }
+
+    [Fact]
+    public void Loading_an_unknown_board_returns_null()
+    {
+        using (var context = CreateKanbanDbContext())
+        {
+            context.Database.EnsureCreated();
+            
+            var repository = new BoardRepository(context);
+            var board = repository.Load(Guid.NewGuid());
+            
+            Assert.Null(board);
+        }
+    }
 }

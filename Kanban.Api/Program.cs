@@ -47,12 +47,18 @@ app.MapGet("/boards/{id:guid}", (Guid id, BoardRepository repository) =>
                     .ToList()))
             .ToList());
     
+    if (board is null)
+        return Results.NotFound();
+    
     return Results.Ok(dto);
 });
 app.MapPost("/boards/{id}/cards/", (Guid id, CreateCardRequest request, BoardRepository repository) =>
 {
     var board = repository.Load(id);
     var card = new Card(request.Title);
+    
+    if (board is null)
+        return Results.NotFound();
     
     board.AddCard(card);
     
@@ -64,6 +70,9 @@ app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/move", (Guid boardId, Gu
 {
     var board = repository.Load(boardId);
     var card = board.Columns.SelectMany(column => column.Cards).SingleOrDefault(c => c.Id == cardId);
+    
+    if (board is null)
+        return Results.NotFound();
     
     if (card is null)
         return Results.NotFound();
