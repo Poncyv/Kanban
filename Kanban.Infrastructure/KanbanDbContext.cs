@@ -30,7 +30,9 @@ public class KanbanDbContext : DbContext
             column.Property(c => c.Id).ValueGeneratedNever();
 
             column.HasMany(c => c.Cards)
-                .WithOne();
+                .WithOne()
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
             
             column.Navigation(c => c.Cards)
                 .UsePropertyAccessMode(PropertyAccessMode.Field);

@@ -144,4 +144,36 @@ public class BoardPersistenceTests : DatabaseTestBase
             Assert.True(reloadedB.IsBlocked);
         }
     }
+
+    [Fact]
+    public void A_removed_card_is_deleted_from_the_database()
+    {
+        var board = new Board("Board", new[] { "Todo", "Done" });
+        var card = new Card("A");
+        
+        board.AddCard(card);
+
+        using (var context = CreateKanbanDbContext())
+        {
+            context.Database.EnsureDeleted();
+            context.Database.EnsureCreated();
+            
+            new BoardRepository(context).Save(board);
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            var loaded = repository.Load(board.Id);
+            var loadedCard = loaded.Columns.SelectMany(c => c.Cards).Single();
+            
+            loaded.RemoveCard(loadedCard);
+            repository.SaveChanges();
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            Assert.False(context.Cards.Any(c => c.Id == board.Id));
+        }
+    }
 }
