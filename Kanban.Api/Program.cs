@@ -31,6 +31,9 @@ app.MapPost("/boards", (BoardRepository repository) =>
 app.MapGet("/boards/{id:guid}", (Guid id, BoardRepository repository) =>
 {
     var board = repository.Load(id);
+    
+    if (board is null)
+        return Results.NotFound();
 
     var dto = new BoardDto(
         board.Id,
@@ -46,9 +49,6 @@ app.MapGet("/boards/{id:guid}", (Guid id, BoardRepository repository) =>
                         card.IsBlocked))
                     .ToList()))
             .ToList());
-    
-    if (board is null)
-        return Results.NotFound();
     
     return Results.Ok(dto);
 });
@@ -69,10 +69,11 @@ app.MapPost("/boards/{id}/cards/", (Guid id, CreateCardRequest request, BoardRep
 app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/move", (Guid boardId, Guid cardId, MoveCardRequest request, BoardRepository repository) =>
 {
     var board = repository.Load(boardId);
-    var card = board.Columns.SelectMany(column => column.Cards).SingleOrDefault(c => c.Id == cardId);
     
     if (board is null)
         return Results.NotFound();
+    
+    var card = board.Columns.SelectMany(column => column.Cards).SingleOrDefault(c => c.Id == cardId);
     
     if (card is null)
         return Results.NotFound();
@@ -89,6 +90,33 @@ app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/move", (Guid boardId, Gu
     repository.SaveChanges();
 
     return Results.NoContent();
+});
+app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/blockers", (Guid boardId, Guid cardId, AddBlockerRequest request, BoardRepository repository) =>
+{
+    var board = repository.Load(boardId);
+    
+    if (board is null)
+        return Results.NotFound();
+    
+    var cards = board.Columns.SelectMany(column => column.Cards).ToList();
+    var card = cards.SingleOrDefault(c => c.Id == cardId);
+    var blocker = cards.SingleOrDefault(c => c.Id == request.BlockerId);
+    
+    if (card is null || blocker is null)
+        return Results.NotFound();
+
+    try
+    {
+        card.BlockedBy(blocker);
+    }
+    catch (InvalidOperationException ex)
+    {
+        return Results.Conflict(new { error = ex.Message });
+    }
+    
+    repository.SaveChanges();
+    
+    return Results.Created($"/boards/{boardId}", new { blocker.Id });
 });
     
 app.UseHttpsRedirection();
