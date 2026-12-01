@@ -16,7 +16,7 @@ public class BoardPersistenceTests : DatabaseTestBase
         using (var context = CreateKanbanDbContext())
         {
             context.Database.EnsureDeleted();
-            context.Database.EnsureCreated();
+            context.Database.Migrate();
             context.Boards.Add(board);
             context.SaveChanges();
         }
@@ -47,7 +47,7 @@ public class BoardPersistenceTests : DatabaseTestBase
         using (var context = CreateKanbanDbContext())
         {
             context.Database.EnsureDeleted();
-            context.Database.EnsureCreated();
+            context.Database.Migrate();
 
             new BoardRepository(context).Save(board);
         }
@@ -70,7 +70,7 @@ public class BoardPersistenceTests : DatabaseTestBase
         using (var context = CreateKanbanDbContext())
         {
             context.Database.EnsureDeleted();
-            context.Database.EnsureCreated();
+            context.Database.Migrate();
             
             new BoardRepository(context).Save(board);
         }
@@ -100,7 +100,7 @@ public class BoardPersistenceTests : DatabaseTestBase
     {
         using (var context = CreateKanbanDbContext())
         {
-            context.Database.EnsureCreated();
+            context.Database.Migrate();
             
             var repository = new BoardRepository(context);
             var board = repository.Load(Guid.NewGuid());
@@ -122,7 +122,7 @@ public class BoardPersistenceTests : DatabaseTestBase
         using (var context = CreateKanbanDbContext())
         {
             context.Database.EnsureDeleted();
-            context.Database.EnsureCreated();
+            context.Database.Migrate();
             new BoardRepository(context).Save(board);
         }
 
@@ -156,7 +156,7 @@ public class BoardPersistenceTests : DatabaseTestBase
         using (var context = CreateKanbanDbContext())
         {
             context.Database.EnsureDeleted();
-            context.Database.EnsureCreated();
+            context.Database.Migrate();
             
             new BoardRepository(context).Save(board);
         }
@@ -173,7 +173,7 @@ public class BoardPersistenceTests : DatabaseTestBase
 
         using (var context = CreateKanbanDbContext())
         {
-            Assert.False(context.Cards.Any(c => c.Id == board.Id));
+            Assert.False(context.Cards.Any(c => c.Id == card.Id));
         }
     }
 }
