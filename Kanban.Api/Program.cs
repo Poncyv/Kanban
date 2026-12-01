@@ -118,6 +118,23 @@ app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/blockers", (Guid boardId
     
     return Results.Created($"/boards/{boardId}", new { blocker.Id });
 });
+app.MapDelete("/boards/{boardId:guid}/cards/{cardId:guid}", (Guid boardId, Guid cardId, BoardRepository repository) =>
+{
+    var board = repository.Load(boardId);
+    
+    if (board is null)
+        return Results.NotFound();
+    
+    var card = board.Columns.SelectMany(column => column.Cards).SingleOrDefault(c => c.Id == cardId);
+    
+    if (card is null)
+        return Results.NotFound();
+    
+    board.RemoveCard(card);
+    repository.SaveChanges();
+    
+    return Results.NoContent();
+});
     
 app.UseHttpsRedirection();
 

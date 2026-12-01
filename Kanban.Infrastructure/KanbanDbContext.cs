@@ -38,11 +38,11 @@ public class KanbanDbContext : DbContext
                 .UsePropertyAccessMode(PropertyAccessMode.Field);
         });
 
-        modelBuilder.Entity<Card>(column =>
+        modelBuilder.Entity<Card>(card =>
         {
-            column.Property(c => c.Id).ValueGeneratedNever();
+            card.Property(c => c.Id).ValueGeneratedNever();
             
-            column.HasMany<Card>("_blockers")
+            card.HasMany<Card>("_blockers")
                 .WithMany()
                 .UsingEntity(j => j.ToTable("CardBlockers"));
         });
