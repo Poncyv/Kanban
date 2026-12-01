@@ -11,6 +11,11 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<KanbanDbContext>(options => 
     options.UseNpgsql(builder.Configuration.GetConnectionString("KanbanConnection")));
 builder.Services.AddScoped<BoardRepository>();
+builder.Services.AddCors(options =>
+    options.AddPolicy("Web", policy => policy
+        .WithOrigins("http://localhost:5136")
+        .AllowAnyHeader()
+        .AllowAnyMethod()));
 
 var app = builder.Build();
 
@@ -19,6 +24,8 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.UseCors("Web");
 
 app.MapPost("/boards", (BoardRepository repository) =>
 {
