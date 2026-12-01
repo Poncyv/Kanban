@@ -140,4 +140,19 @@ public class BoardTests
 
         Assert.False(b.IsBlocked);
     }
+    
+    [Fact]
+    public void Cannot_move_a_blocked_card_to_the_last_column()
+    {
+        var board = new Board("Board", new[] { "Todo", "Done" });
+        var a = new Card("A");
+        var b = new Card("B");
+
+        b.BlockedBy(a);
+        board.AddCard(a);
+        board.AddCard(b);
+
+        Assert.Throws<InvalidOperationException>(() => board.MoveCard(b, "Done"));
+        Assert.Equal("Todo", board.ColumnOf(b).Title);
+    }
 }

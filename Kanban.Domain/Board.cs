@@ -28,11 +28,13 @@ public class Board
 
     public void MoveCard(Card card, string destination)
     {
-        if (card.IsBlocked && destination == "In Progress")
+        var destinationColumn = _columns.SingleOrDefault(c => c.Title == destination) ?? throw new InvalidOperationException($"Column '{destination}' not found");
+        
+        if (card.IsBlocked && (destination == "In Progress" || destinationColumn == _columns.Last()))
             throw new InvalidOperationException("Cannot move a card who has blockers");
         
         var sourceColumn = ColumnOf(card);
-        var destinationColumn = _columns.SingleOrDefault(c => c.Title == destination) ?? throw new InvalidOperationException($"Column '{destination}' not found");
+        
 
         sourceColumn.Remove(card);
         destinationColumn.Add(card);
