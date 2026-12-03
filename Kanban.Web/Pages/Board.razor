@@ -12,6 +12,10 @@ else if (_board is null)
 else
 {
     <h3>@_board.Title</h3>
+    <div class="d-flex mb-3">
+        <input class="form-control me-2" placeholder="Nouvelle carte" @bind="_newTitle" />
+        <button class="ébtn-primary" @onclick="AddCard">Ajouter</button>
+    </div>
     
     <div class="row">
         @foreach (var column in _board.Columns)
@@ -42,8 +46,11 @@ else
     
     private BoardDto? _board;
     private string? _error;
+    private string _newTitle = String.Empty;
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnInitializedAsync() => await LoadBoard();
+
+    private async Task LoadBoard()
     {
         try
         {
@@ -55,4 +62,23 @@ else
         }
     }
 
+    private async Task AddCard()
+    {
+        if (string.IsNullOrWhiteSpace(_newTitle))
+            return;
+        
+        try
+        {
+            var response = await Http.PostAsJsonAsync($"boards/{Id}/cards", new CreateCardRequest(_newTitle));
+            response.EnsureSuccessStatusCode();
+
+            _newTitle = String.Empty;
+
+            await LoadBoard();
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Impossible de sauvegarder la carte";
+        }
+    }
 }
