@@ -1,0 +1,58 @@
+@page "/Board/{Id:guid}"
+@inject HttpClient Http
+
+@if (_error is not null)
+{
+    <p class="text-danger">@_error</p>
+}
+else if (_board is null)
+{
+    <p>Chargement...</p>
+}
+else
+{
+    <h3>@_board.Title</h3>
+    
+    <div class="row">
+        @foreach (var column in _board.Columns)
+        {
+            <div class="col">
+                <h5>@column.Title</h5>
+                
+                @foreach (var card in column.Cards)
+                {
+                    <div class="card mb-2">
+                        <div class="catd-body">
+                            @card.Title
+                            
+                            @if (card.Isblocked)
+                            {
+                                <span class="badge bg-danger ms-2">Bloquée</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    
+    private BoardDto? _board;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _board = await Http.GetFromJsonAsync<BoardDto>($"boards/{Id}");
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Impossible de charger le board";
+        }
+    }
+
+}
