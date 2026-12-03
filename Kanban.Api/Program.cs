@@ -1,4 +1,4 @@
-using Kanban.Api;
+using Kanban.Contracts;
 using Kanban.Domain;
 using Kanban.Infrastructure;
 using Microsoft.EntityFrameworkCore;

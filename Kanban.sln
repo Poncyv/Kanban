@@ -12,6 +12,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Kanban.Api", "Kanban.Api\Ka
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Kanban.Web", "Kanban.Web\Kanban.Web.csproj", "{76616354-9725-43A1-8C0F-DB35D6599B5F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Kanban.Contracts", "Kanban.Contracts\Kanban.Contracts.csproj", "{6B467C25-DDFE-48F9-9321-AA3567F0C25F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -42,5 +44,9 @@ Global
 		{76616354-9725-43A1-8C0F-DB35D6599B5F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{76616354-9725-43A1-8C0F-DB35D6599B5F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{76616354-9725-43A1-8C0F-DB35D6599B5F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B467C25-DDFE-48F9-9321-AA3567F0C25F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B467C25-DDFE-48F9-9321-AA3567F0C25F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B467C25-DDFE-48F9-9321-AA3567F0C25F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B467C25-DDFE-48F9-9321-AA3567F0C25F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
