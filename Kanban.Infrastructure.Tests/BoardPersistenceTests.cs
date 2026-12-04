@@ -176,4 +176,45 @@ public class BoardPersistenceTests : DatabaseTestBase
             Assert.False(context.Cards.Any(c => c.Id == card.Id));
         }
     }
+
+    [Fact]
+    public void A_moved_blocked_card_stays_blocked()
+    {
+        var board = new Board("Board", new[] { "Backlog", "Todo", "Done" });
+        var a = new Card("A");
+        var b = new Card("B");
+        
+        b.BlockedBy(a);
+        
+        board.AddCard(a);
+        board.AddCard(b);
+
+        using (var context = CreateKanbanDbContext())
+        {
+            context.Database.EnsureDeleted();
+            context.Database.Migrate();
+            
+            new BoardRepository(context).Save(board);
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            var loaded = repository.Load(board.Id);
+            var card =  loaded.Columns[0].Cards.Single(c => c.Id == b.Id);
+            
+            loaded.MoveCard(card, "Todo");
+            
+            repository.SaveChanges();
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            var loaded = repository.Load(board.Id);
+            var card = loaded.Columns.SelectMany(c => c.Cards).Single(c => c.Id == b.Id);
+            
+            Assert.True(card.IsBlocked);
+        }
+    }
 }

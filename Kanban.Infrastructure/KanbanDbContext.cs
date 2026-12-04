@@ -1,12 +1,17 @@
 using Kanban.Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace Kanban.Infrastructure;
 
 public class KanbanDbContext : DbContext
 {
     public KanbanDbContext(DbContextOptions<KanbanDbContext> options) : base(options)
-    {}
+    {
+        // On supprime en  cascade seulement quand on sauvegarde, pas "tout de suite" à l'action
+        ChangeTracker.DeleteOrphansTiming = CascadeTiming.OnSaveChanges;
+        ChangeTracker.CascadeDeleteTiming = CascadeTiming.OnSaveChanges;
+    }
 
     public DbSet<Board> Boards => Set<Board>();
     public DbSet<Card> Cards => Set<Card>();
