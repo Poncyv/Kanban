@@ -41,6 +41,7 @@ else
                         </div>
                         <button class="btn btn-sm btn-outline-secondary" disabled="@(index == 0)" @onclick="() => MoveCard(card, index - 1)">←</button>
                         <button class="btn btn-sm btn-outline-secondary" disabled="@(index == _board.Columns.Count - 1)" @onclick="() => MoveCard(card, index + 1)">→</button>
+                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => DeleteCard(card)">✕</button>
                     </div>
                 }
             </div>
@@ -111,7 +112,7 @@ else
 
             if (response.StatusCode == HttpStatusCode.NotFound)
             {
-                _error = "Cette carte est n'existe plus";
+                _error = "Cette carte n'existe plus";
 
                 return;
             }
@@ -122,6 +123,31 @@ else
         catch (HttpRequestException)
         {
             _error = "Impossible de déplacer la carte";
+        }
+    }
+
+    private async Task DeleteCard(CardDto card)
+    {
+        _error = null;
+
+        try
+        {
+            var response = await Http.DeleteAsync($"boards/{Id}/cards/{card.Id}");
+            
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                _error = "Cette carte n'existe plus";
+                await LoadBoard();
+                
+                return;
+            }
+            
+            response.EnsureSuccessStatusCode();
+            await LoadBoard();
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Impossible de supprimer la carte";
         }
     }
 }
