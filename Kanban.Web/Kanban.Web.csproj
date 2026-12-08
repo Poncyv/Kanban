@@ -16,4 +16,8 @@
       <ProjectReference Include="..\Kanban.Contracts\Kanban.Contracts.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="wwwroot\sample-data\" />
+    </ItemGroup>
+
 </Project>
