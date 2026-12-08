@@ -15,6 +15,10 @@ else if (_boardsList is not null)
     <PageTitle>Home</PageTitle>
 
     <h1>My boards</h1>
+    <div class="d-flex mt-2">
+        <input class="form-control form-control-sm me-2" placeholder="Mon nouveau board" @bind="_newTitle" @bind:event="oninput" @onkeydown="Enter" />
+        <button class="btn btn-primary" @onclick="NewBoard">Create</button>
+    </div>
 
     <p>Welcome to your new app.</p>
     @foreach (var board in _boardsList)
@@ -27,8 +31,15 @@ else if (_boardsList is not null)
 {
     private IReadOnlyList<BoardSummaryDto>? _boardsList;
     private string? _error;
+    private string _newTitle = String.Empty;
         
     protected override async Task OnInitializedAsync() => await LoadBoards();
+    
+    private async Task Enter(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+            await NewBoard();
+    }
 
     private async Task LoadBoards()
     {
@@ -39,6 +50,28 @@ else if (_boardsList is not null)
         catch (HttpRequestException)
         {
             _error = "Impossible de charger la liste des boards";
+        }
+    }
+
+    private async Task NewBoard()
+    {
+        if (string.IsNullOrWhiteSpace(_newTitle))
+            return;
+
+        _error = null;
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync("boards", new CreateBoardRequest(_newTitle));
+            response.EnsureSuccessStatusCode();
+
+            _newTitle = String.Empty;
+
+            await LoadBoards();
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Impossible de sauvegarder le board";
         }
     }
 }
