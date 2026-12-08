@@ -242,4 +242,49 @@ public class BoardPersistenceTests : DatabaseTestBase
             Assert.Equal(new[] { "Premier board", "Second board" }, loaded.Select(board => board.Title).ToArray());
         }
     }
+
+    [Fact]
+    public void A_blocker_removed_from_a_loaded_board_is_saved()
+    {
+        var board = new Board("Mon board", new[] { "Todo", "Done" });
+        var a = new Card("A");
+        var b = new Card("B");
+        
+        b.BlockedBy(a);
+        
+        board.AddCard(a);
+        board.AddCard(b);
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            context.Database.EnsureDeleted();
+            context.Database.Migrate();
+            
+            repository.Save(board);
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            var loaded = repository.Load(board.Id);
+            
+            var loadedA = loaded.Columns.SelectMany(c => c.Cards).Single(c => c.Id == a.Id);
+            var loadedB = loaded.Columns.SelectMany(c => c.Cards).Single(c => c.Id == b.Id);
+            
+            loadedB.RemoveBlocker(loadedA);
+            
+            repository.SaveChanges();
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            var loaded = repository.Load(board.Id);
+            
+            var loadedB = loaded.Columns.SelectMany(c => c.Cards).Single(c => c.Id == b.Id);
+            
+            Assert.False(loadedB.IsBlocked);
+        }
+    }
 }
