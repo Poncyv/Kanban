@@ -71,11 +71,11 @@ else
 
 @code {
     [Parameter] public Guid Id { get; set; }
-    
+
     private BoardDto? _board;
     private string? _error;
     private string _newTitle = String.Empty;
-    
+
     private IEnumerable<CardDto> _allCards => _board.Columns.SelectMany(c => c.Cards);
 
     protected override async Task OnInitializedAsync() => await LoadBoard();
@@ -104,7 +104,7 @@ else
             return;
 
         _error = null;
-        
+
         try
         {
             var response = await Http.PostAsJsonAsync($"boards/{Id}/cards", new CreateCardRequest(_newTitle));
@@ -129,7 +129,7 @@ else
         try
         {
             var response = await Http.PostAsJsonAsync($"boards/{Id}/cards/{card.Id}/move", new MoveCardRequest(destination));
-            
+
 
             if (response.StatusCode == HttpStatusCode.Conflict)
             {
@@ -141,12 +141,12 @@ else
             if (response.StatusCode == HttpStatusCode.NotFound)
             {
                 _error = "Cette carte n'existe plus";
-                
+
                 await LoadBoard();
-                
+
                 return;
             }
-             
+
             response.EnsureSuccessStatusCode();
             await LoadBoard();
         }
@@ -163,15 +163,15 @@ else
         try
         {
             var response = await Http.DeleteAsync($"boards/{Id}/cards/{card.Id}");
-            
+
             if (response.StatusCode == HttpStatusCode.NotFound)
             {
                 _error = "Cette carte n'existe plus";
                 await LoadBoard();
-                
+
                 return;
             }
-            
+
             response.EnsureSuccessStatusCode();
             await LoadBoard();
         }
@@ -185,13 +185,13 @@ else
     {
         if (!Guid.TryParse(args.Value?.ToString(), out var blockerId))
             return;
-        
+
         _error = null;
 
         try
         {
             var response = await Http.PostAsJsonAsync($"boards/{Id}/cards/{card.Id}/blockers", new AddBlockerRequest(blockerId));
-            
+
             if (response.StatusCode == HttpStatusCode.Conflict)
             {
                 _error = "Impossible d'ajouter ce bloqueur : Il est déjà présent ou il créerait une boucle";
@@ -202,16 +202,16 @@ else
             if (response.StatusCode == HttpStatusCode.NotFound)
             {
                 _error = "Cette carte n'existe plus";
-                
+
                 await LoadBoard();
-                
+
                 return;
             }
-             
+
             response.EnsureSuccessStatusCode();
             await LoadBoard();
         }
-        catch (HttpRequestException )
+        catch (HttpRequestException)
         {
             _error = "Impossible d'ajouter ce bloqueur à la carte";
         }

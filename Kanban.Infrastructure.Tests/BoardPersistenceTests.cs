@@ -217,4 +217,29 @@ public class BoardPersistenceTests : DatabaseTestBase
             Assert.True(card.IsBlocked);
         }
     }
+
+    [Fact]
+    public void All_boards_are_loaded_ordered_by_title()
+    {
+        var first = new Board("Premier board", new[] { "Todo", "Done" });
+        var second = new Board("Second board", new[] { "Todo", "Done" });
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            context.Database.EnsureDeleted();
+            context.Database.Migrate();
+            
+            repository.Save(second);
+            repository.Save(first);
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            var loaded = repository.LoadAll();
+            
+            Assert.Equal(new[] { "Premier board", "Second board" }, loaded.Select(board => board.Title).ToArray());
+        }
+    }
 }

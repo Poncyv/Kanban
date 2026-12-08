@@ -38,4 +38,6 @@ public class BoardRepository
 
         return board;
     }
+
+    public IReadOnlyList<Board> LoadAll() => _dbContext.Boards.OrderBy(b => b.Title).ToList();
 }
