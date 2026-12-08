@@ -1,7 +1,44 @@
 ﻿@page "/"
+@inject HttpClient Http
 
-<PageTitle>Home</PageTitle>
+@if (_error is not null)
+{
+    <p class="text-danger">@_error</p>
+}
 
-<h1>Hello, world!</h1>
+@if (_boardsList is null && _error is null)
+{
+    <p>Chargement...</p>
+}
+else if (_boardsList is not null)
+{
+    <PageTitle>Home</PageTitle>
 
-Welcome to your new app.
+    <h1>My boards</h1>
+
+    <p>Welcome to your new app.</p>
+    @foreach (var board in _boardsList)
+    {
+        <a href="board/@board.Id">@board.Title</a><br />
+    }
+}
+
+@code
+{
+    private IReadOnlyList<BoardSummaryDto>? _boardsList;
+    private string? _error;
+        
+    protected override async Task OnInitializedAsync() => await LoadBoards();
+
+    private async Task LoadBoards()
+    {
+        try
+        {
+            _boardsList = await Http.GetFromJsonAsync<List<BoardSummaryDto>>("boards");
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Impossible de charger la liste des boards";
+        }
+    }
+}
