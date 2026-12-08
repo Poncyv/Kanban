@@ -54,7 +54,10 @@ else if (_board is not null)
                                 <div class="mt-1">
                                     @foreach (var blocker in _allCards.Where(c => card.BlockerIds.Contains(c.Id)))
                                     {
-                                        <span class="badge @(blocker.IsDone ? "bg-secondary" : "bg-danger") me-1">@blocker.Title</span>
+                                        <span class="badge @(blocker.IsDone ? "bg-secondary" : "bg-danger") me-1">
+                                            @blocker.Title
+                                            <button class="btn-close btn-close-white sm-1" style="font-size: .5rem" @onclick="() => RemoveBlocker(card, blocker)"></button>
+                                        </span>
                                     }
                                 </div>
                             }
@@ -214,6 +217,31 @@ else if (_board is not null)
         catch (HttpRequestException)
         {
             _error = "Impossible d'ajouter ce bloqueur à la carte";
+        }
+    }
+
+    private async Task RemoveBlocker(CardDto card, CardDto blocker)
+    {
+        _error = null;
+
+        try
+        {
+            var response = await Http.DeleteAsync($"boards/{Id}/cards/{card.Id}/blockers/{blocker.Id}");
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                _error = "Ce bloqueur n'existe plus";
+                await LoadBoard();
+
+                return;
+            }
+
+            response.EnsureSuccessStatusCode();
+            await LoadBoard();
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Impossible de supprimer le bloqueur";
         }
     }
 }

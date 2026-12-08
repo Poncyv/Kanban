@@ -123,6 +123,23 @@ app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/move", (Guid boardId, Gu
 
     return Results.NoContent();
 });
+app.MapDelete("/boards/{boardId:guid}/cards/{cardId:guid}", (Guid boardId, Guid cardId, BoardRepository repository) =>
+{
+    var board = repository.Load(boardId);
+    
+    if (board is null)
+        return Results.NotFound();
+    
+    var card = board.Columns.SelectMany(column => column.Cards).SingleOrDefault(c => c.Id == cardId);
+    
+    if (card is null)
+        return Results.NotFound();
+    
+    board.RemoveCard(card);
+    repository.SaveChanges();
+    
+    return Results.NoContent();
+});
 app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/blockers", (Guid boardId, Guid cardId, AddBlockerRequest request, BoardRepository repository) =>
 {
     var board = repository.Load(boardId);
@@ -150,23 +167,29 @@ app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/blockers", (Guid boardId
     
     return Results.Created($"/boards/{boardId}", new { blocker.Id });
 });
-app.MapDelete("/boards/{boardId:guid}/cards/{cardId:guid}", (Guid boardId, Guid cardId, BoardRepository repository) =>
-{
-    var board = repository.Load(boardId);
-    
-    if (board is null)
-        return Results.NotFound();
-    
-    var card = board.Columns.SelectMany(column => column.Cards).SingleOrDefault(c => c.Id == cardId);
-    
-    if (card is null)
-        return Results.NotFound();
-    
-    board.RemoveCard(card);
-    repository.SaveChanges();
-    
-    return Results.NoContent();
-});
+app.MapDelete("/boards/{boardId:guid}/cards/{cardId:guid}/blockers/{blockerId:guid}",
+    (Guid boardId, Guid cardId, Guid blockerId, BoardRepository repository) =>
+    {
+        var board = repository.Load(boardId);
+        
+        if (board is null)
+            return Results.NotFound();
+        
+        var card = board.Columns.SelectMany(column => column.Cards).SingleOrDefault(c => c.Id == cardId);
+
+        if (card is null)
+            return Results.NotFound();
+        
+        var blocker = card.Blockers.SingleOrDefault(b => b.Id == blockerId);
+        
+        if (blocker is null)
+            return Results.NotFound();
+        
+        card.RemoveBlocker(blocker);
+        repository.SaveChanges();
+        
+        return Results.NoContent();
+    });
     
 app.UseHttpsRedirection();
 
