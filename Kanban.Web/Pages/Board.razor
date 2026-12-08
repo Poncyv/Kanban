@@ -36,6 +36,13 @@ else
                     <div class="card mb-2">
                         <div class="card-body">
                             @card.Title
+                            <select class="form-select form-select-sm mt-2" @onchange="e => AddBlocker(card, e)">
+                                <option value="">Bloquée par ...</option>
+                                @foreach (var other in _allCards.Where(c => c.Id != card.Id))
+                                {
+                                    <option value="@other.Id">@other.Title</option>
+                                }
+                            </select>
                             
                             @if (card.IsBlocked)
                             {
@@ -58,6 +65,8 @@ else
     private BoardDto? _board;
     private string? _error;
     private string _newTitle = String.Empty;
+    
+    private IEnumerable<CardDto> _allCards => _board.Columns.SelectMany(c => c.Cards);
 
     protected override async Task OnInitializedAsync() => await LoadBoard();
 
@@ -159,6 +168,42 @@ else
         catch (HttpRequestException)
         {
             _error = "Impossible de supprimer la carte";
+        }
+    }
+
+    private async Task AddBlocker(CardDto card, ChangeEventArgs args)
+    {
+        if (!Guid.TryParse(args.Value?.ToString(), out var blockerId))
+            return;
+        
+        _error = null;
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync($"boards/{Id}/cards/{card.Id}/blockers", new AddBlockerRequest(blockerId));
+            
+            if (response.StatusCode == HttpStatusCode.Conflict)
+            {
+                _error = "Impossible d'ajouter ce bloqueur : Il est déjà présent ou il créerait une boucle";
+
+                return;
+            }
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                _error = "Cette carte n'existe plus";
+                
+                await LoadBoard();
+                
+                return;
+            }
+             
+            response.EnsureSuccessStatusCode();
+            await LoadBoard();
+        }
+        catch (HttpRequestException )
+        {
+            _error = "Impossible d'ajouter ce bloqueur à la carte";
         }
     }
 }
