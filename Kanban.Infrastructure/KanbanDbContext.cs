@@ -50,6 +50,8 @@ public class KanbanDbContext : DbContext
             card.HasMany<Card>("_blockers")
                 .WithMany()
                 .UsingEntity(j => j.ToTable("CardBlockers"));
+
+            card.Ignore(c => c.Blockers);
         });
     }
 }

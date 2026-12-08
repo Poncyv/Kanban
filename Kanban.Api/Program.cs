@@ -53,7 +53,10 @@ app.MapGet("/boards/{id:guid}", (Guid id, BoardRepository repository) =>
                         card.Id,
                         card.Title,
                         card.IsDone,
-                        card.IsBlocked))
+                        card.IsBlocked,
+                        card.Blockers.Select(
+                            c => c.Id)
+                            .ToList()))
                     .ToList()))
             .ToList());
     

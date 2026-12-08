@@ -10,6 +10,7 @@ public class Card
     public bool IsBlocked => _blockers.Any(x => !x.IsDone);
 
     private bool DependsOn(Card card) => _blockers.Any(c => c == card || c.DependsOn(card));
+    public IReadOnlyList<Card> Blockers => _blockers;
     
     private Card() {}
     public Card(string title) => Title = title;

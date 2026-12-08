@@ -70,4 +70,15 @@ public class CardTests
         
         Assert.Throws<InvalidOperationException>(() => b.BlockedBy(a));
     }
+
+    [Fact]
+    public void A_blocker_is_listed_in_the_blockers_of_the_card()
+    {
+        var a = new Card("A");
+        var b = new Card("B");
+        
+        b.BlockedBy(a);
+        
+        Assert.Contains(a, b.Blockers);
+    }
 }

@@ -38,7 +38,7 @@ else
                             @card.Title
                             <select class="form-select form-select-sm mt-2" @onchange="e => AddBlocker(card, e)">
                                 <option value="">Bloquée par ...</option>
-                                @foreach (var other in _allCards.Where(c => c.Id != card.Id))
+                                @foreach (var other in _allCards.Where(c => c.Id != card.Id && !card.BlockerIds.Contains(c.Id)))
                                 {
                                     <option value="@other.Id">@other.Title</option>
                                 }
@@ -47,6 +47,16 @@ else
                             @if (card.IsBlocked)
                             {
                                 <span class="badge bg-danger ms-2">Bloquée</span>
+                            }
+                            
+                            @if (card.BlockerIds.Count > 0)
+                            {
+                                <div class="mt-1">
+                                    @foreach (var blocker in _allCards.Where(c => card.BlockerIds.Contains(c.Id)))
+                                    {
+                                        <span class="badge @(blocker.IsDone ? "bg-secondary" : "bg-danger") me-1">@blocker.Title</span>
+                                    }
+                                </div>
                             }
                         </div>
                         <button class="btn btn-sm btn-outline-secondary" disabled="@(index == 0)" @onclick="() => MoveCard(card, index - 1)">←</button>
