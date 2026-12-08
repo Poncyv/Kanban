@@ -14,11 +14,6 @@
 else
 {
     <h3>@_board.Title</h3>
-    <div class="d-flex mb-3">
-        <input class="form-control me-2" placeholder="Nouvelle carte" @bind="_newTitle" />
-        <button class="ébtn-primary" @onclick="AddCard">Ajouter</button>
-    </div>
-    
     <div class="row">
         @for (var i = 0; i < _board.Columns.Count; i++)
         {
@@ -28,13 +23,21 @@ else
             <div class="col">
                 <h5>@column.Title</h5>
                 
+                @if (i == 0)
+                {
+                    <div class="d-flex mb-3">
+                        <input class="form-control me-2" placeholder="Nouvelle carte" @bind="_newTitle" @bind:event="oninput" @onkeydown="Enter" />
+                        <button class="btn-primary" @onclick="AddCard">Ajouter</button>
+                    </div>
+                }
+                
                 @foreach (var card in column.Cards)
                 {
                     <div class="card mb-2">
                         <div class="card-body">
                             @card.Title
                             
-                            @if (card.Isblocked)
+                            @if (card.IsBlocked)
                             {
                                 <span class="badge bg-danger ms-2">Bloquée</span>
                             }
@@ -57,6 +60,12 @@ else
     private string _newTitle = String.Empty;
 
     protected override async Task OnInitializedAsync() => await LoadBoard();
+
+    private async Task Enter(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+            await AddCard();
+    }
 
     private async Task LoadBoard()
     {
@@ -113,7 +122,9 @@ else
             if (response.StatusCode == HttpStatusCode.NotFound)
             {
                 _error = "Cette carte n'existe plus";
-
+                
+                await LoadBoard();
+                
                 return;
             }
              
