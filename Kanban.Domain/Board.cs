@@ -12,6 +12,9 @@ public class Board
     private Board() {}
     public Board(string title, string[] columns)
     {
+        if (String.IsNullOrWhiteSpace(title))
+            throw new ArgumentException("Title cannot be null or whitespace", nameof(title));
+        
         Title = title;
 
         for (var i = 0; i < columns.Length; i++)

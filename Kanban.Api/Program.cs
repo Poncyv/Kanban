@@ -34,13 +34,20 @@ app.MapGet("/boards", (BoardRepository repository) =>
 
     return Results.Ok(dto);
 });
-app.MapPost("/boards", (BoardRepository repository) =>
+app.MapPost("/boards", (CreateBoardRequest request, BoardRepository repository) =>
 {
-    var board = new Board("Mon Board", new[] { "Backlog", "Todo", "In Progress", "Done" });
-
-    repository.Save(board);
-
-    return Results.Created($"/boards/{board.Id}", new { board.Id });
+    try
+    {
+        var board = new Board(request.Title, new[] { "Backlog", "Todo", "In Progress", "Done" });
+        
+        repository.Save(board);
+        
+        return Results.Created($"/boards/{board.Id}", new { board.Id });
+    }
+    catch (ArgumentException ex)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
 });
 app.MapGet("/boards/{id:guid}", (Guid id, BoardRepository repository) =>
 {

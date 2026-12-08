@@ -155,4 +155,10 @@ public class BoardTests
         Assert.Throws<InvalidOperationException>(() => board.MoveCard(b, "Done"));
         Assert.Equal("Todo", board.ColumnOf(b).Title);
     }
+
+    [Fact]
+    public void A_board_cannot_have_an_empty_title()
+    {
+        Assert.Throws<ArgumentException>(() => new Board("", new[] { "Todo", "In Progress", "Done" }));
+    }
 }
