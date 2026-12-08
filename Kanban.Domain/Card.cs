@@ -13,7 +13,14 @@ public class Card
     public IReadOnlyList<Card> Blockers => _blockers;
     
     private Card() {}
-    public Card(string title) => Title = title;
+
+    public Card(string title)
+    {
+        if (String.IsNullOrWhiteSpace(title))
+            throw new ArgumentException("Card title cannot be null or whitespace");
+        
+        Title = title;
+    }
     
     public void MarkAsDone() => IsDone = true;
     public void Reopen() => IsDone = false;

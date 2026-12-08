@@ -81,4 +81,10 @@ public class CardTests
         
         Assert.Contains(a, b.Blockers);
     }
+
+    [Fact]
+    public void A_card_cannot_have_an_empty_title()
+    {
+        Assert.Throws<ArgumentException>(() => new Card(""));
+    }
 }

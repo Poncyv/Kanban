@@ -76,19 +76,27 @@ app.MapGet("/boards/{id:guid}", (Guid id, BoardRepository repository) =>
     
     return Results.Ok(dto);
 });
-app.MapPost("/boards/{id}/cards/", (Guid id, CreateCardRequest request, BoardRepository repository) =>
+app.MapPost("/boards/{boardId:guid}/cards", (Guid boardId, CreateCardRequest request, BoardRepository repository) =>
 {
-    var board = repository.Load(id);
-    var card = new Card(request.Title);
+    var board = repository.Load(boardId);
     
     if (board is null)
         return Results.NotFound();
+
+    try
+    {
+        var card = new Card(request.Title);
     
-    board.AddCard(card);
+        board.AddCard(card);
     
-    repository.SaveChanges();
+        repository.SaveChanges();
     
-    return Results.Created($"/boards/{id}", new { card.Id });
+        return Results.Created($"/boards/{boardId}", new { card.Id });
+    }
+    catch (ArgumentException ex)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
 });
 app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/move", (Guid boardId, Guid cardId, MoveCardRequest request, BoardRepository repository) =>
 {
