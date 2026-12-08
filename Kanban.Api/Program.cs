@@ -27,6 +27,13 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("Web");
 
+app.MapGet("/boards", (BoardRepository repository) =>
+{
+    var boards = repository.LoadAll();
+    var dto = boards.Select(b => new BoardSummaryDto(b.Id, b.Title)).ToList();
+
+    return Results.Ok(dto);
+});
 app.MapPost("/boards", (BoardRepository repository) =>
 {
     var board = new Board("Mon Board", new[] { "Backlog", "Todo", "In Progress", "Done" });
