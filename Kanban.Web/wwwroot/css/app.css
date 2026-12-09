@@ -1,4 +1,26 @@
-html, body {
+:root {
+    --bg: #f1f0ee;
+    --surface: #ffffff;
+    --lane: rgba(255, 255, 255, 0.65);
+    --border: #e7e5e4;
+    --text: #1c1b1a;
+    --muted: #57534e;
+    --accent: #4f46e5;
+    --danger-bg: #fee2e2;
+    --danger-text: #991b1b;
+    --radius: 10px;
+    --radius-lg: 16px;
+}
+
+body {
+    margin: 0;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--text);
+}
+
+html {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 

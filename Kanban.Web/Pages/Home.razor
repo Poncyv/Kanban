@@ -13,18 +13,20 @@
 else if (_boardsList is not null)
 {
     <PageTitle>Home</PageTitle>
+    
+    <div class="container">
+        <h1>My boards</h1>
+        <div class="d-flex mt-2">
+            <input class="form-control form-control-sm me-2" placeholder="Mon nouveau board" @bind="_newTitle" @bind:event="oninput" @onkeydown="Enter" />
+            <button class="btn btn-primary" @onclick="NewBoard">Create</button>
+        </div>
 
-    <h1>My boards</h1>
-    <div class="d-flex mt-2">
-        <input class="form-control form-control-sm me-2" placeholder="Mon nouveau board" @bind="_newTitle" @bind:event="oninput" @onkeydown="Enter" />
-        <button class="btn btn-primary" @onclick="NewBoard">Create</button>
+        <p>Welcome to your new app.</p>
+        @foreach (var board in _boardsList)
+        {
+            <a href="board/@board.Id">@board.Title</a><br />
+        }
     </div>
-
-    <p>Welcome to your new app.</p>
-    @foreach (var board in _boardsList)
-    {
-        <a href="board/@board.Id">@board.Title</a><br />
-    }
 }
 
 @code

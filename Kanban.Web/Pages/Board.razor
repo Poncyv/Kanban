@@ -7,68 +7,79 @@
     <p class="text-danger">@_error</p>
 }
 
-@if (_board is null && _error is null)
+@if (_board is null && _error is null) 
 {
     <p>Chargement...</p>
 }
 else if (_board is not null)
 {
     <h3>@_board.Title</h3>
-    <div class="row">
+    <div class="container-fluid">
+        <div class="row row-cols-1 row-cols-md-4 g-3">
         @for (var i = 0; i < _board.Columns.Count; i++)
         {
             var index = i;
             var column = _board.Columns[index];
             
             <div class="col">
-                <h5>@column.Title</h5>
-                
+                <div class="bg-white rounded-4 p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-secondary text-uppercase fw-semibold">@column.Title</span>
+                        <span class="text-secondary small">@column.Cards.Count</span>
+                    </div>
+
                 @if (i == 0)
                 {
                     <div class="d-flex mb-3">
-                        <input class="form-control me-2" placeholder="Nouvelle carte" @bind="_newTitle" @bind:event="oninput" @onkeydown="Enter" />
+                        <input class="form-control me-2" placeholder="Nouvelle carte" @bind="_newTitle" @bind:event="oninput" @onkeydown="Enter"/>
                         <button class="btn btn-primary" @onclick="AddCard">Ajouter</button>
                     </div>
                 }
-                
+
                 @foreach (var card in column.Cards)
                 {
-                    <div class="card mb-2">
+                    <div class="card mb-2 shadow-sm">
                         <div class="card-body">
-                            @card.Title
-                            <select class="form-select form-select-sm mt-2" @onchange="e => AddBlocker(card, e)">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h6 class="card-title">@card.Title</h6>
+                                @if (card.IsBlocked)
+                                {
+                                    <span class="badge rounded-pill border bg-danger-subtle text-danger-emphasis border-danger-subtle fw-normal">Bloquée</span>
+                                }
+                            </div>
+                            @if (card.BlockerIds.Count > 0)
+                            {
+                                <div class="mt-1">
+                                    @foreach (var blocker in _allCards.Where(c => card.BlockerIds.Contains(c.Id)))
+                                    {
+                                        <span class="badge border fw-normal me-1 mb-1 @(blocker.IsDone
+                                                                                          ? "bg-light text-secondary text-decoration-line-through"
+                                                                                          : "bg-danger-subtle text-danger-emphasis border-danger-subtle")">
+                                        @blocker.Title
+                                            <button class="btn-close ms-1" style="font-size: .5rem" @onclick="() => RemoveBlocker(card, blocker)"></button>
+                                        </span>
+                                    }
+                                </div>
+                            }
+                            <select class="form-select form-select bg-body-tertiary mt-2" @onchange="e => AddBlocker(card, e)">
                                 <option value="">Bloquée par ...</option>
                                 @foreach (var other in _allCards.Where(c => c.Id != card.Id && !card.BlockerIds.Contains(c.Id)))
                                 {
                                     <option value="@other.Id">@other.Title</option>
                                 }
                             </select>
-                            
-                            @if (card.IsBlocked)
-                            {
-                                <span class="badge bg-danger ms-2">Bloquée</span>
-                            }
-                            
-                            @if (card.BlockerIds.Count > 0)
-                            {
-                                <div class="mt-1">
-                                    @foreach (var blocker in _allCards.Where(c => card.BlockerIds.Contains(c.Id)))
-                                    {
-                                        <span class="badge @(blocker.IsDone ? "bg-secondary" : "bg-danger") me-1">
-                                            @blocker.Title
-                                            <button class="btn-close btn-close-white sm-1" style="font-size: .5rem" @onclick="() => RemoveBlocker(card, blocker)"></button>
-                                        </span>
-                                    }
-                                </div>
-                            }
+                            <div class="d-flex gap-1 mt-2">
+                                <button class="btn btn-sm btn-outline-secondary" disabled="@(index == 0)" @onclick="() => MoveCard(card, index - 1)">←</button>
+                                <button class="btn btn-sm btn-outline-secondary" disabled="@(index == _board.Columns.Count - 1)" @onclick="() => MoveCard(card, index + 1)">→</button>
+                                <button class="btn btn-sm btn-link text-secondary ms-auto" title="Supprimer" aria-label="Supprimer" @onclick="() => DeleteCard(card)"><i class="bi bi-trash"></i></button>
+                            </div>
                         </div>
-                        <button class="btn btn-sm btn-outline-secondary" disabled="@(index == 0)" @onclick="() => MoveCard(card, index - 1)">←</button>
-                        <button class="btn btn-sm btn-outline-secondary" disabled="@(index == _board.Columns.Count - 1)" @onclick="() => MoveCard(card, index + 1)">→</button>
-                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => DeleteCard(card)">✕</button>
                     </div>
                 }
+                </div>
             </div>
         }
+        </div>
     </div>
 }
 
