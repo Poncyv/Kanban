@@ -19,6 +19,12 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<KanbanDbContext>();
+    db.Database.Migrate();
+}
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -190,7 +196,5 @@ app.MapDelete("/boards/{boardId:guid}/cards/{cardId:guid}/blockers/{blockerId:gu
         
         return Results.NoContent();
     });
-    
-app.UseHttpsRedirection();
 
 app.Run();

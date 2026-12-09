@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: takt
+      POSTGRES_USER: takt
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - takt_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U takt -d takt"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Kanban.Api/Dockerfile
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__KanbanConnection: "Host=db;Port=5432;Database=takt;Username=takt;Password=${DB_PASSWORD}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: Kanban.Web/Dockerfile
+    restart: unless-stopped
+
+volumes:
+  takt_db:
