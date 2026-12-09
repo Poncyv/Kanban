@@ -2,6 +2,9 @@
 
 Un Kanban simple où une carte peut en bloquer une autre. Projet personnel pour pratiquer .NET moderne : domaine testé en TDD, persistance EF Core, API minimale, puis interface Blazor.
 
+![Le board Kanban avec une carte bloquée par deux autres](docs/board.png)
+*Exemple avec les tâches d'un projet de jeu vidéo sous Godot.*
+
 ## Règles métier
 
 - Une carte est **bloquée** tant qu'au moins un de ses bloqueurs n'est pas terminé.
