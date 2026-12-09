@@ -1,4 +1,4 @@
-# Kanban
+# Takt
 
 Un Kanban simple où une carte peut en bloquer une autre. Projet personnel pour pratiquer .NET moderne : domaine testé en TDD, persistance EF Core, API minimale, puis interface Blazor.
 
