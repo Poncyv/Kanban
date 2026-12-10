@@ -1,62 +1,101 @@
 # Takt
 
-Un Kanban simple où une carte peut en bloquer une autre. Projet personnel pour pratiquer .NET moderne : domaine testé en TDD, persistance EF Core, API minimale, puis interface Blazor.
+Un Kanban simple où une carte peut en bloquer une autre. Projet personnel pour pratiquer .NET moderne : domaine testé en TDD, persistance EF Core, API minimale, interface Blazor WebAssembly, le tout déployé avec Docker.
 
 ![Le board Kanban avec une carte bloquée par deux autres](docs/board.png)
-*Exemple avec les tâches d'un projet de jeu vidéo sous Godot.*
+*Le board Takt avec une carte bloquée par deux autres Exemple avec les tâches d'un projet personnel de jeu vidéo sous Godot.*
 
 ## Règles métier
 
-- Une carte est **bloquée** tant qu'au moins un de ses bloqueurs n'est pas terminé.
-- Une carte bloquée ne peut pas passer en « In Progress » ni arriver dans la dernière colonne.
-- Pas de cycle : une carte ne peut pas se bloquer elle-même, ni directement ni indirectement.
-- Pas de doublon : le même bloqueur ne peut pas être ajouté deux fois à une carte.
-- La dernière colonne du board signifie « terminé » : y déplacer une carte la marque comme faite, l'en sortir la rouvre.
-- Supprimer une carte libère celles qu'elle bloquait.
+Une carte est bloquée tant qu'au moins un de ses bloqueurs n'est pas terminé.
+Une carte bloquée ne peut pas passer en « In Progress » ni arriver dans la dernière colonne.
+Pas de cycle : une carte ne peut pas se bloquer elle-même, ni directement ni indirectement.
+Pas de doublon : le même bloqueur ne peut pas être ajouté deux fois à une carte.
+La dernière colonne du board signifie « terminé » : y déplacer une carte la marque comme faite, l'en sortir la rouvre.
+Supprimer une carte libère celles qu'elle bloquait.
+Un board et une carte doivent avoir un titre non vide.
 
 ## Stack
 
-.NET 10, EF Core, PostgreSQL (Docker), xUnit, ASP.NET Core minimal API.
+.NET 10, EF Core, PostgreSQL, xUnit, ASP.NET Core minimal API, Blazor WebAssembly, Bootstrap, Docker Compose, Caddy.
 
 ## Prérequis
 
-- .NET 10 SDK
-- Docker
-- L'outil `dotnet-ef` : `dotnet tool install --global dotnet-ef`
+.NET 10 SDK
+Docker
+Optionnel, pour créer de nouvelles migrations : dotnet tool install --global dotnet-ef
 
-## Lancer le projet
+## Lancer en développement
 
 ```bash
-docker compose up -d
-dotnet ef database update --project Kanban.Infrastructure --startup-project Kanban.Api
-dotnet run --project Kanban.Api
+docker compose up -d                      # PostgreSQL de développement
+dotnet run --project Kanban.Api           # http://localhost:5170, applique les migrations au démarrage
+dotnet run --project Kanban.Web           # http://localhost:5136
 ```
 
-Lancer les tests :
+Lancer les tests (le PostgreSQL de développement doit tourner, les tests utilisent la base kanban_test) :
 
 ```bash
 dotnet test
+```
+
+## Essayer la version « production » en local
+
+Les images Docker de l'API et du front, avec PostgreSQL et un reverse proxy, comme en ligne :
+
+```bash
+echo "DB_PASSWORD=choisis-un-mot-de-passe" > .env
+docker compose -f docker-compose.prod.yml -f docker-compose.local.yml up --build
+```
+
+Puis ouvrir http://localhost:8080.
+
+## Déploiemrent
+
+L'application tourne sur un VPS, avec Docker Compose :
+
+- docker-compose.prod.yml : PostgreSQL, l'API, et le front (fichiers statiques Blazor servis par nginx). Aucun de ces services n'expose de port : seul le reverse proxy est joignable.
+- Un reverse proxy Caddy gère le HTTPS automatique. Il envoie /api/* vers l'API (en retirant le préfixe) et le reste vers le front. Le front et l'API partagent donc la même origine, sans CORS.
+- La configuration vient de l'environnement : la chaîne de connexion de l'API (ConnectionStrings__KanbanConnection) est construite à partir d'un .env non versionné, et l'adresse de l'API côté front est dans Kanban.Web/wwwroot/appsettings*.json.
+- Les migrations EF Core sont appliquées au démarrage de l'API.
+- L'accès est protégé par une authentification basique au niveau du reverse proxy. Les identifiants sont disponibles sur demande.
+
+Mise à jour manuelle:
+
+```bash
+  git pull
+docker compose -f docker-compose.prod.yml up -d --build
 ```
 
 ## API
 
 | Méthode | Route | Rôle |
 |---|---|---|
+| GET | `/boards` | Liste des board |
 | POST | `/boards` | Crée un board |
 | GET | `/boards/{id}` | Lit un board avec ses colonnes et ses cartes |
 | POST | `/boards/{boardId}/cards` | Ajoute une carte |
 | POST | `/boards/{boardId}/cards/{cardId}/move` | Déplace une carte |
-| POST | `/boards/{boardId}/cards/{cardId}/blockers` | Ajoute un bloqueur |
 | DELETE | `/boards/{boardId}/cards/{cardId}` | Supprime une carte |
+| POST | `/boards/{boardId}/cards/{cardId}/blockers` | Ajoute un bloqueur |
+| DELETE | `/boards/{boardId}/cards/{cardId}/blockers/{blockerId}` | Supprime un bloqueur |
 
-Des exemples de requêtes se trouvent dans `Kanban.Api/Kanban.Api.http`.
+Les erreurs suivent une convention simple : 400 pour une donnée invalide (titre vide), 404 pour un board ou une carte introuvable, 409 pour une règle métier violée (déplacement d'une carte bloquée, cycle, doublon).
+
+Des exemples de requêtes se trouvent dans Kanban.Api/Kanban.Api.http.
 
 ## Dettes connues
 
-- `MarkAsDone`, `Reopen` et `RemoveBlocker` sont publiques.
+- MarkAsDone, Reopen et RemoveBlocker sont publiques.
 - Le nom de colonne « In Progress » est écrit en dur dans le domaine.
 - Les tests d'intégration tournent sans parallélisme (Testcontainers plus tard).
 - L'API n'accepte que des bloqueurs du même board (elle cherche la carte dans les colonnes du board), mais le domaine ne le vérifie pas lui-même.
-- Pas d'authentification pour le moment.
 - Un board à une seule colonne : la première colonne est aussi la dernière, ce cas n'est pas géré.
-- Mot de passe de dev en clair dans `appsettings.json` et dans les tests. La production utilisera une variable d'environnement.
+- Pas d'authentification applicative : la protection se limite à l'authentification basique du reverse proxy.
+- Mot de passe de dev en clair dans appsettings.json et dans les tests (la production utilise une variable d'environnement).
+- Les migrations s'appliquent au démarrage de l'API : acceptable avec une seule instance, pas avec plusieurs.
+- Pas de confirmation avant de supprimer une carte.
+- Les titres de cartes ne sont pas uniques.
+- Le front répète le même schéma d'appel API et de gestion d'erreur dans plusieurs méthodes.
+- Pas de sauvegarde automatique de la base de production.
+- Déploiement manuel, sans intégration continue.
